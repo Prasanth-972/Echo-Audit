@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload - Echo-Audit | AI Financial Forensics</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2c5364;
+            --secondary-color: #203a43;
+            --accent-color: #0f2027;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--secondary-color) 50%, var(--primary-color) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Navbar */
+        .navbar {
+            background: rgba(15, 32, 39, 0.95) !important;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            padding: 1rem 0;
+        }
+
+        .navbar.scrolled {
+            padding: 0.5rem 0;
+            background: rgba(15, 32, 39, 0.98) !important;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #fff !important;
+        }
+
+        .navbar-brand i {
+            color: var(--success-color);
+            margin-right: 8px;
+        }
+
+        /* Upload Container */
+        .upload-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+        .upload-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            margin: 0 auto;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+        }
+
+        .upload-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .upload-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .upload-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtitle {
+            color: #6c757d;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* File Upload Area */
+        .file-upload-area {
+            border: 3px dashed #e9ecef;
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: rgba(255,255,255,0.5);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(44, 83, 100, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--success-color);
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .file-upload-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-text {
+            color: #495057;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-upload-subtext {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(44, 83, 100, 0.3);
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        }
+
+        .btn-upload:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* File Preview */
+        .file-preview {
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .file-preview.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--success-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .file-size {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .btn-remove {
+            background: var(--danger-color);
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-remove:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        /* Download Section */
+        .download-section {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(32, 201, 151, 0.1));
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+            border: 2px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .download-title {
+            color: var(--success-color);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+            background: linear-gradient(135deg, #20c997, var(--success-color));
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Blockchain Section */
+        .blockchain-section {
+            background: linear-gradient(135deg, rgba(111, 66, 193, 0.05), rgba(111, 66, 193, 0.1));
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(111, 66, 193, 0.2);
+        }
+
+        .blockchain-stats .stat-item {
+            margin-bottom: 1rem;
+        }
+
+        .blockchain-stats .stat-item small {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .blockchain-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Alert Styling */
+        .alert {
+            border-radius: 10px;
+            border: none;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background: #e9ecef;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .upload-card {
+                margin: 1rem;
+                padding: 2rem;
+            }
+            .upload-title {
+                font-size: 1.8rem;
+            }
+            .file-upload-area {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Enhanced Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-shield-alt"></i>Echo-Audit
+        </a>
+        <div>
+            {% if user.is_authenticated %}
+                <span class="text-light me-3">Welcome, {{ user.username }}</span>
+                <a href="/logout/" class="btn btn-outline-light">Logout</a>
+            {% else %}
+                <a href="/login/" class="btn btn-outline-light me-2">Login</a>
+                <a href="/register/" class="btn btn-success">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Upload Section -->
+<section class="upload-container">
+    <div class="upload-card" data-aos="fade-up">
+                    <!-- Upload Header -->
+                    <div class="upload-header">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h1 class="upload-title">Upload Financial Data</h1>
+                        <p class="upload-subtitle">
+                            Securely upload your CSV files for AI-powered financial analysis and fraud detection
+                            <br><small class="text-muted">Flexible format - automatically adapts to your CSV columns</small>
+                        </p>
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form method="post" enctype="multipart/form-data" id="uploadForm" data-aos="fade-up" data-aos-delay="100">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Please select a valid CSV file to upload.
+                            </div>
+                        {% endif %}
+
+                        {% if error %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {{ error }}
+                                {% if detected_columns %}
+                                    <br><small><strong>Your CSV columns:</strong> {{ detected_columns|join:", " }}</small>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- File Upload Area -->
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-file-csv file-upload-icon"></i>
+                            <p class="file-upload-text">Drag & drop your CSV file here</p>
+                            <p class="file-upload-subtext">or click to browse</p>
+                            <input type="file" class="file-input" name="file" id="fileInput" accept=".csv" required>
+                            
+                            <!-- Supported Formats -->
+                            <div class="mt-3">
+                                <small class="text-muted">
+                                    <strong>Automatically detects:</strong> 
+                                    Date (date, transaction_date, time), 
+                                    Amount (amount, value, cost, total), 
+                                    Vendor (vendor, payee, merchant, description), 
+                                    Category (category, type, classification)
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- File Preview -->
+                        <div class="file-preview" id="filePreview">
+                            <div class="file-info">
+                                <div class="file-details">
+                                    <div class="file-icon">
+                                        <i class="fas fa-file-csv"></i>
+                                    </div>
+                                    <div>
+                                        <div class="file-name" id="fileName">financial_data.csv</div>
+                                        <div class="file-size" id="fileSize">2.4 MB</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-remove" id="removeFile">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-container" id="progressContainer">
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 0%" id="progressBar"></div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-upload w-100" id="submitBtn" disabled>
+                            <i class="fas fa-brain me-2"></i>Analyze with AI
+                        </button>
+                    </form>
+
+                    <!-- Blockchain Verification Section -->
+                    <div class="blockchain-section mt-4" data-aos="fade-up" data-aos-delay="200">
+                        <div class="card-header-custom">
+                            <i class="fas fa-link me-2" style="color: #6f42c1;"></i>
+                            Blockchain Verification Status
+                        </div>
+                        
+                        <div class="blockchain-content">
+                            <div class="alert alert-info mb-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Tamper-Proof Protection:</strong> All audit reports are secured on the Ethereum blockchain using SHA-256 hashing.
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <div class="blockchain-stats">
+                                        <div class="stat-item">
+                                            <small class="text-muted">Blockchain Status</small>
+                                            <div class="fw-bold" id="uploadBlockchainStatus">
+                                                <span class="badge bg-secondary">
+                                                    <i class="fas fa-circle me-1"></i>Checking...
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="blockchain-stats">
+                                        <div class="stat-item">
+                                            <small class="text-muted">Your Reports</small>
+                                            <div class="fw-bold" id="userReportCount">Loading...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="blockchain-stats">
+                                        <div class="stat-item">
+                                            <small class="text-muted">Total Reports</small>
+                                            <div class="fw-bold" id="totalReportCount">Loading...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="blockchain-stats">
+                                        <div class="stat-item">
+                                            <small class="text-muted">Your Address</small>
+                                            <div class="fw-bold" id="userAddress" style="font-size: 0.8rem;">Loading...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="blockchain-stats">
+                                        <div class="stat-item">
+                                            <small class="text-muted">Contract Address</small>
+                                            <div class="fw-bold" id="uploadContractAddress" style="font-size: 0.8rem;">Loading...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="blockchain-actions">
+                                <button class="btn btn-outline-primary btn-sm me-2" id="refreshBlockchainBtn">
+                                    <i class="fas fa-sync-alt me-2"></i>Refresh Status
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" id="viewReportsBtn">
+                                    <i class="fas fa-list me-2"></i>View Reports
+                                </button>
+                            </div>
+
+                            <div id="uploadBlockchainResult" class="mt-3" style="display: none;">
+                                <!-- Blockchain status result will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features Section -->
+                    <div class="row mt-4" data-aos="fade-up" data-aos-delay="300">
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-shield-alt text-success mb-2" style="font-size: 2rem;"></i>
+                            <h6 class="fw-bold">Secure Upload</h6>
+                            <p class="small text-muted">Bank-level encryption for your data</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-bolt text-primary mb-2" style="font-size: 2rem;"></i>
+                            <h6 class="fw-bold">Fast Analysis</h6>
+                            <p class="small text-muted">Results in seconds, not hours</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-chart-line text-info mb-2" style="font-size: 2rem;"></i>
+                            <h6 class="fw-bold">Smart Insights</h6>
+                            <p class="small text-muted">AI-powered risk detection</p>
+                        </div>
+                    </div>
+                </div>
+</section>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // Initialize AOS
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 100
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    // File Upload Functionality
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const filePreview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeFileBtn = document.getElementById('removeFile');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+
+    // Click to upload
+    fileUploadArea.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // Drag and drop
+    fileUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileUploadArea.classList.add('dragover');
+    });
+
+    fileUploadArea.addEventListener('dragleave', () => {
+        fileUploadArea.classList.remove('dragover');
+    });
+
+    fileUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileUploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelect(files[0]);
+        }
+    });
+
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+
+    // Handle file selection
+    function handleFileSelect(file) {
+        // Validate file type
+        if (!file.name.toLowerCase().endsWith('.csv')) {
+            alert('Please select a CSV file');
+            return;
+        }
+
+        // Show file preview (no size limit)
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        filePreview.classList.add('active');
+        submitBtn.disabled = false;
+    }
+
+    // Remove file
+    removeFileBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        filePreview.classList.remove('active');
+        submitBtn.disabled = true;
+    });
+
+    // Format file size
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Form submission with progress
+    uploadForm.addEventListener('submit', (e) => {
+        if (fileInput.files.length === 0) {
+            e.preventDefault();
+            alert('Please select a file to upload');
+            return;
+        }
+
+        // Show progress
+        progressContainer.classList.add('active');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+
+        // Simulate progress (in real app, this would be actual upload progress)
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 10;
+            progressBar.style.width = progress + '%';
+            
+            if (progress >= 100) {
+                clearInterval(interval);
+                submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Analysis Complete!';
+            }
+        }, 200);
+    });
+
+    // Blockchain Verification JavaScript
+    let uploadLastReportId = null;
+
+    // Load blockchain status on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUploadBlockchainStatus();
+        
+        // Refresh button click handler
+        document.getElementById('refreshBlockchainBtn').addEventListener('click', loadUploadBlockchainStatus);
+        
+        // View reports button click handler
+        document.getElementById('viewReportsBtn').addEventListener('click', function() {
+            window.location.href = '/dashboard/';
+        });
+    });
+
+    function loadUploadBlockchainStatus() {
+        fetch('/blockchain-status/')
+            .then(response => response.json())
+            .then(data => {
+                updateUploadBlockchainStatus(data);
+            })
+            .catch(error => {
+                console.error('Error loading blockchain status:', error);
+                updateUploadBlockchainStatus({
+                    connected: false,
+                    error: 'Failed to connect to blockchain service'
+                });
+            });
+    }
+
+    function updateUploadBlockchainStatus(status) {
+        const statusBadge = document.getElementById('uploadBlockchainStatus');
+        const contractAddressEl = document.getElementById('uploadContractAddress');
+        const userAddressEl = document.getElementById('userAddress');
+        const userReportCountEl = document.getElementById('userReportCount');
+        const totalReportCountEl = document.getElementById('totalReportCount');
+        
+        if (status.connected) {
+            statusBadge.innerHTML = `
+                <span class="badge bg-success">
+                    <i class="fas fa-circle me-1"></i>Connected
+                </span>
+            `;
+            
+            // Update user address
+            if (status.user_address) {
+                userAddressEl.textContent = status.user_address.substring(0, 10) + '...';
+                userAddressEl.title = status.user_address;
+            } else {
+                userAddressEl.textContent = 'Not available';
+            }
+            
+            // Update contract address
+            if (status.contract_address) {
+                contractAddressEl.textContent = status.contract_address.substring(0, 10) + '...';
+                contractAddressEl.title = status.contract_address;
+            } else {
+                contractAddressEl.textContent = 'Not deployed';
+            }
+            
+            // Update report counts
+            userReportCountEl.textContent = status.user_report_count || 0;
+            totalReportCountEl.textContent = status.total_report_count || 0;
+            
+        } else {
+            statusBadge.innerHTML = `
+                <span class="badge bg-danger">
+                    <i class="fas fa-circle me-1"></i>Disconnected
+                </span>
+            `;
+            
+            userAddressEl.textContent = 'N/A';
+            contractAddressEl.textContent = 'N/A';
+            userReportCountEl.textContent = '0';
+            totalReportCountEl.textContent = '0';
+        }
+        
+        if (status.error) {
+            console.error('Blockchain error:', status.error);
+        }
+    }
+</script>
+
+</body>
+</html>

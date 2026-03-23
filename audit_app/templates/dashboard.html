@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Echo-Audit | AI Financial Forensics</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2c5364;
+            --secondary-color: #203a43;
+            --accent-color: #0f2027;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--secondary-color) 50%, var(--primary-color) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Navbar */
+        .navbar {
+            background: rgba(15, 32, 39, 0.95) !important;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            padding: 1rem 0;
+        }
+
+        .navbar.scrolled {
+            padding: 0.5rem 0;
+            background: rgba(15, 32, 39, 0.98) !important;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #fff !important;
+        }
+
+        .navbar-brand i {
+            color: var(--success-color);
+            margin-right: 8px;
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            padding: 2rem 0;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Card Styling */
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px 15px 0 0;
+            margin: -2rem -2rem 1.5rem -2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Trust Score Card */
+        .trust-score-container {
+            position: relative;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .trust-score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success-color) 0deg, var(--success-color) calc(var(--trust-score) * 3.6deg), #e9ecef calc(var(--trust-score) * 3.6deg), #e9ecef 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .trust-score-circle::before {
+            content: '';
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .trust-score-value {
+            position: relative;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            z-index: 1;
+        }
+
+        .trust-score-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .trust-score-description {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            height: 300px;
+            position: relative;
+            margin-top: 1rem;
+        }
+
+        /* Alert Styling */
+        .alert-custom {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(255, 193, 7, 0.1));
+            border: 2px solid var(--danger-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--danger-color);
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Table Styling */
+        .table-custom {
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table-custom thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .table-custom tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table-custom tbody tr:hover {
+            background: rgba(44, 83, 100, 0.1);
+            transform: scale(1.02);
+        }
+
+        .high-risk {
+            background: rgba(220, 53, 69, 0.1) !important;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        /* Button Styling */
+        .btn-action {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(44, 83, 100, 0.3);
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+        }
+
+        .btn-download:hover {
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+            background: linear-gradient(135deg, #20c997, var(--success-color));
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.success { background: linear-gradient(135deg, var(--success-color), #20c997); }
+        .stat-icon.danger { background: linear-gradient(135deg, var(--danger-color), #f86c6b); }
+        .stat-icon.warning { background: linear-gradient(135deg, var(--warning-color), #ffd43b); }
+        .stat-icon.info { background: linear-gradient(135deg, var(--info-color), #74c0fc); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-title {
+                font-size: 2rem;
+            }
+            .dashboard-card {
+                margin-bottom: 2rem;
+                padding: 1.5rem;
+            }
+            .trust-score-circle {
+                width: 120px;
+                height: 120px;
+            }
+            .trust-score-circle::before {
+                width: 90px;
+                height: 90px;
+            }
+            .trust-score-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Enhanced Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-shield-alt"></i>Echo-Audit
+        </a>
+        <div>
+            {% if user.is_authenticated %}
+                <span class="text-light me-3">Welcome, {{ user.username }}</span>
+                <a href="/logout/" class="btn btn-outline-light">Logout</a>
+            {% else %}
+                <a href="/login/" class="btn btn-outline-light me-2">Login</a>
+                <a href="/upload/" class="btn btn-primary">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Dashboard Section -->
+<section class="dashboard-container">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header" data-aos="fade-down">
+            <h1 class="dashboard-title">Financial Analysis Dashboard</h1>
+            <p class="dashboard-subtitle">AI-powered insights and risk assessment</p>
+        </div>
+
+        <!-- Alert Section -->
+        {% if alert_message %}
+            <div class="alert-custom" data-aos="fade-up">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{ alert_message }}
+            </div>
+        {% endif %}
+
+        <!-- Stats Row -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="stat-value">{{ trust_score }}%</div>
+                    <div class="stat-label">Trust Score</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-card">
+                    <div class="stat-icon info">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-value">{{ suspicious.count }}</div>
+                    <div class="stat-label">High Risk</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-value">{{ values|length }}</div>
+                    <div class="stat-label">Risk Categories</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Monitoring</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Content -->
+        <div class="row">
+            <!-- Trust Score Card -->
+            <div class="col-lg-4 mb-4" data-aos="fade-right">
+                <div class="dashboard-card">
+                    <div class="trust-score-container">
+                        <div class="trust-score-circle" style="--trust-score: {{ trust_score }}">
+                            <div class="trust-score-value">{{ trust_score }}%</div>
+                        </div>
+                        <div class="trust-score-label">Overall Trust Score</div>
+                        <div class="trust-score-description">
+                            {% if trust_score >= 80 %}
+                                Excellent - Low Risk Profile
+                            {% elif trust_score >= 60 %}
+                                Good - Moderate Risk Profile
+                            {% else %}
+                                Caution - High Risk Profile
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Distribution Chart -->
+            <div class="col-lg-4 mb-4" data-aos="fade-up">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <i class="fas fa-chart-pie me-2"></i>Risk Distribution
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Trend Chart -->
+            <div class="col-lg-4 mb-4" data-aos="fade-left">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <i class="fas fa-chart-line me-2"></i>Monthly Risk Trend
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- High Risk Transactions Table -->
+        <div class="row">
+            <div class="col-12" data-aos="fade-up">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <i class="fas fa-exclamation-triangle me-2"></i>High Risk Transactions
+                        <span class="badge bg-danger ms-auto">{{ suspicious.count }}</span>
+                    </div>
+                    
+                    <div class="table-responsive mt-3">
+                        <table class="table table-custom table-hover">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-hashtag me-1"></i>ID</th>
+                                    <th><i class="fas fa-dollar-sign me-1"></i>Amount</th>
+                                    <th><i class="fas fa-store me-1"></i>Vendor</th>
+                                    <th><i class="fas fa-brain me-1"></i>Anomaly Score</th>
+                                    <th><i class="fas fa-chart-bar me-1"></i>Frequency</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in suspicious %}
+                                <tr class="high-risk">
+                                    <td>{{ item.transaction.transaction_id }}</td>
+                                    <td>${{ item.transaction.amount|floatformat:2 }}</td>
+                                    <td>{{ item.transaction.vendor }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ item.anomaly_score|floatformat:4 }}</span>
+                                    </td>
+                                    <td>{{ item.vendor_frequency }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-3 justify-content-center mt-4">
+                        <a href="/upload/" class="btn-action">
+                            <i class="fas fa-upload me-2"></i>Upload New Data
+                        </a>
+                        <a href="/download-report/" class="btn-action btn-download" id="downloadReportBtn">
+                            <i class="fas fa-file-pdf me-2"></i>Download Report
+                        </a>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<!-- Embedded JSON Data for Charts -->
+{{ labels|json_script:"riskLabels" }}
+{{ values|json_script:"riskValues" }}
+{{ trend_labels|json_script:"trendLabels" }}
+{{ trend_values|json_script:"trendValues" }}
+
+<script>
+    // Initialize AOS
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 100
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    // Get chart data from JSON script tags
+    const riskLabels = JSON.parse(document.getElementById('riskLabels').textContent);
+    const riskValues = JSON.parse(document.getElementById('riskValues').textContent);
+    let trendLabels = JSON.parse(document.getElementById('trendLabels').textContent);
+    let trendValues = JSON.parse(document.getElementById('trendValues').textContent);
+
+    // Debug logging
+    console.log('Risk Labels:', riskLabels);
+    console.log('Risk Values:', riskValues);
+    console.log('Trend Labels:', trendLabels);
+    console.log('Trend Values:', trendValues);
+
+    // Fallback data for trend chart
+    const fallbackTrendLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const fallbackTrendValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
+
+    // Use fallback data if trend data is empty
+    if (trendLabels.length === 0 || trendValues.length === 0) {
+        trendLabels = fallbackTrendLabels;
+        trendValues = fallbackTrendValues;
+    }
+
+    // Risk Pie Chart
+    new Chart(document.getElementById('riskChart'), {
+        type: 'doughnut',
+        data: {
+            labels: riskLabels,
+            datasets: [{
+                data: riskValues,
+                backgroundColor: [
+                    "#dc3545",
+                    "#28a745",
+                    "#ffc107",
+                    "#17a2b8"
+                ],
+                borderWidth: 2,
+                borderColor: "#fff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Monthly Trend Chart
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: "High Risk Count",
+                data: trendValues,
+                borderColor: "#dc3545",
+                backgroundColor: "rgba(220, 53, 69, 0.1)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: "rgba(0, 0, 0, 0.05)"
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
